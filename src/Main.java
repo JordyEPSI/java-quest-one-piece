@@ -2,137 +2,242 @@ import java.util.Scanner;
 
 public class Main {
 
-    // Lit un entier sans faire planter le jeu (lettre ou vide)
+    // Demande un entier sans faire planter le code
     public static int lireEntier(Scanner scanner) {
-        String saisie = scanner.nextLine().trim();
-        try {
-            return Integer.parseInt(saisie);
-        } catch (NumberFormatException e) {
-            return -1;
+        while (!scanner.hasNextInt()) {
+            System.out.print("Erreur : entre un nombre valide : ");
+            scanner.nextLine();
+        }
+        int valeur = scanner.nextInt();
+        scanner.nextLine(); // Vide le retour à la ligne
+        return valeur;
+    }
+
+    // Affiche le sac à dos en parcourant les tableaux avec une boucle for
+    public static void afficherInventaire(String[] nomsObjets, int[] quantites) {
+        System.out.println(" Sac à dos (" + PirateRpg.compterTotalObjets(quantites) + " objet(s)) :");
+        for (int i = 0; i < nomsObjets.length; i++) {
+            System.out.println("   - " + nomsObjets[i] + " : " + quantites[i] + " en stock");
         }
     }
 
-    // Gère l'affichage et la sélection sécurisée parmi les 6 styles de combat
+    // Choix du style de combat avec une boucle do-while
     public static String choisirStyle(Scanner scanner) {
-        String styleChoisi = null;
-        while (styleChoisi == null) {
-            System.out.println("\nChoisissez votre style de combat :");
+        String style = null;
+        do {
+            System.out.println("\nChoisis ton style de combat :");
             System.out.println("1. Haki       (105 PV | 22 ATK - Fort vs Logia)");
             System.out.println("2. Épéiste    ( 95 PV | 25 ATK - Fort vs Paramecia)");
             System.out.println("3. Sniper     ( 85 PV | 28 ATK - Fort vs Zoan)");
             System.out.println("4. Paramecia  (100 PV | 23 ATK - Fort vs Sniper)");
             System.out.println("5. Zoan       (125 PV | 19 ATK - Fort vs Haki)");
             System.out.println("6. Logia      ( 90 PV | 26 ATK - Fort vs Épéiste)");
-            System.out.print("Votre choix (1-6) : ");
+            System.out.print("Ton choix (1 à 6) : ");
 
-            int choixStyle = lireEntier(scanner);
-            styleChoisi = PirateRpg.determinerStyle(choixStyle);
+            int choix = lireEntier(scanner);
+            style = PirateRpg.determinerStyle(choix);
 
-            if (styleChoisi == null) {
-                System.out.println("Choix invalide : veuillez saisir un nombre entre 1 et 6.");
+            if (style == null) {
+                System.out.println("Choix invalide : saisis un nombre entre 1 et 6.");
             }
-        }
-        return styleChoisi;
-    }
-
-    // Affiche la fiche complète du pirate dans la console
-    public static void afficherEtatPirate(String nom, String style, int pvActuels, int pvMax, int attaque) {
-        String statut = PirateRpg.estVivant(pvActuels) ? "En pleine forme" : "K.O.";
-        String avantage = PirateRpg.getAvantageContre(style);
-        String faiblesse = PirateRpg.getFaiblesseContre(style);
-
-        System.out.println("\n==========================================");
-        System.out.println(" FICHE DU PIRATE : " + nom);
-        System.out.println(" Style de combat : " + style);
-        System.out.println(" Points de vie   : " + pvActuels + " / " + pvMax + " PV");
-        System.out.println(" Puissance d'ATK : " + attaque);
-        System.out.println(" Affinité (+)    : Fort contre " + avantage);
-        System.out.println(" Faiblesse (-)   : Faible contre " + faiblesse);
-        System.out.println(" Statut          : " + statut);
-        System.out.println("==========================================\n");
-    }
-
-    // Affiche le menu principal du jeu
-    public static void afficherMenuPrincipal() {
-        System.out.println("--- JOURNAL DE BORD ---");
-        System.out.println("1. Consulter l'état de mon pirate");
-        System.out.println("2. Poursuivre l'aventure sur Grand Line");
-        System.out.println("3. Changer de style de combat");
-        System.out.println("4. Quitter le jeu");
-        System.out.print("Votre choix : ");
+        } while (style == null);
+        return style;
     }
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
 
-        System.out.println("==========================================");
-        System.out.println("   JAVA QUEST : GRAND LINE ARENA          ");
-        System.out.println("==========================================");
+        System.out.println("=======================================");
+        System.out.println("   JAVA QUEST : GRAND LINE ROAD TRIP   ");
+        System.out.println("=======================================");
 
-        // 1. Saisir le nom sans être vide
+        // 1. Nom du joueur
         String nomPirate = "";
         while (nomPirate.isEmpty()) {
-            System.out.print("Entrez le nom de votre pirate : ");
+            System.out.print("Entre le nom de ton pirate : ");
             nomPirate = scanner.nextLine().trim();
             if (nomPirate.isEmpty()) {
                 System.out.println("Erreur : le nom ne peut pas être vide.");
             }
         }
 
-        // 2. Choix initial parmi les 6 styles de combat
+        // 2. Choix du style
         String stylePirate = choisirStyle(scanner);
-
-        // 3. Initialisation des caractéristiques
         int pvMax = PirateRpg.getPvMaxInitial(stylePirate);
-        int pvActuels = pvMax;
-        int attaque = PirateRpg.getAttaqueInitiale(stylePirate);
+        int pvJoueur = pvMax;
+        int attaqueBase = PirateRpg.getAttaqueInitiale(stylePirate);
 
-        // 4. Texte d'intro narratif
+        // 3. Inventaire de départ (5 Escargophones médicaux)
+        String[] nomsObjets = {"Escargophone médical (+35 PV)"};
+        int[] stockObjets = {5};
+
+        // 4. Intro narrative
         System.out.println("\n==========================================");
         System.out.println("Les dernières paroles du Roi des Pirates, Gol D. Roger,");
         System.out.println("ont embrasé les océans et lancé la Grande Vague de Piraterie !");
-        System.out.println("Capitaine " + nomPirate + ", fort de votre maîtrise [" + stylePirate + "],");
-        System.out.println("vous hissez votre pavillon pour braver la férocité des mers,");
+        System.out.println("Capitaine " + nomPirate + ", avec ton style [" + stylePirate + "],");
+        System.out.println("tu hisses ton pavillon pour braver la férocité des mers,");
         System.out.println("terrasser les équipages rivaux et découvrir le légendaire One Piece !");
         System.out.println("==========================================\n");
 
-        // 5. Le menu
-        boolean enCours = true;
-        while (enCours && PirateRpg.estVivant(pvActuels)) {
-            afficherMenuPrincipal();
+        // 5. Les 3 étapes de la traversée
+        String[] iles = {"Île d'Alabasta", "Forteresse d'Enies Lobby", "Prison d'Impel Down"};
+        String[] ennemis = {"Sir Crocodile", "Rob Lucci", "Magellan"};
+        String[] stylesEnnemis = {PirateRpg.STYLE_LOGIA, PirateRpg.STYLE_ZOAN, PirateRpg.STYLE_PARAMECIA};
+        int[] pvEnnemis = {75, 95, 115};
+        int[] attaquesEnnemis = {15, 19, 23};
+
+        int etape = 0;
+        boolean jeuEnCours = true;
+
+        // 6. Boucle du journal de bord
+        while (jeuEnCours && PirateRpg.estVivant(pvJoueur) && etape < iles.length) {
+            System.out.println("--- JOURNAL DE BORD (Cap sur : " + iles[etape] + ") ---");
+            System.out.println("1. Consulter l'état de mon pirate");
+            System.out.println("2. Utiliser un Escargophone médical (soin hors combat)");
+            System.out.println("3. Débarquer sur " + iles[etape] + " et affronter " + ennemis[etape]);
+            System.out.println("4. Changer de style de combat");
+            System.out.println("5. Quitter le jeu");
+            System.out.print("Que faire ? : ");
             int choixMenu = lireEntier(scanner);
 
             switch (choixMenu) {
                 case 1:
-                    afficherEtatPirate(nomPirate, stylePirate, pvActuels, pvMax, attaque);
+                    System.out.println("\n==========================================");
+                    System.out.println(" FICHE DU PIRATE : " + nomPirate);
+                    System.out.println(" Style de combat : " + stylePirate);
+                    System.out.println(" Points de vie   : " + pvJoueur + " / " + pvMax + " PV");
+                    System.out.println(" Puissance d'ATK : " + attaqueBase);
+                    afficherInventaire(nomsObjets, stockObjets);
+                    System.out.println("==========================================\n");
                     break;
+
                 case 2:
-                    System.out.println("\n[Cap sur la prochaine île... Le système de combat arrive à l'Étape 2 !]\n");
+                    if (stockObjets[0] <= 0) {
+                        System.out.println("\nTon sac ne contient plus d'Escargophone médical !\n");
+                    } else if (pvJoueur == pvMax) {
+                        System.out.println("\nTes PV sont déjà au maximum (" + pvJoueur + "/" + pvMax + " PV).\n");
+                    } else {
+                        stockObjets[0] = PirateRpg.utiliserObjet(stockObjets[0], 1);
+                        pvJoueur = PirateRpg.soigner(pvJoueur, pvMax, PirateRpg.SOIN_ESCARGOPHONE);
+                        System.out.println("\nPurupurupuru... Law a effectué un soin ! Tu as maintenant " + pvJoueur + "/" + pvMax + " PV.\n");
+                    }
                     break;
+
                 case 3:
-                    int ancienPvMax = pvMax;
+                    int pvBoss = pvEnnemis[etape];
+                    int tour = 1;
+
+                    System.out.println("\n==========================================");
+                    System.out.println(" ESCALE SUR " + iles[etape].toUpperCase() + " !");
+                    System.out.println(" DUEL : " + nomPirate + " [" + stylePirate + "] VS " + ennemis[etape] + " [" + stylesEnnemis[etape] + "]");
+                    System.out.println("==========================================");
+
+                    // Boucle de combat au tour par tour
+                    while (PirateRpg.estVivant(pvJoueur) && PirateRpg.estVivant(pvBoss)) {
+                        System.out.println("\n--- Tour " + tour + " ---");
+                        System.out.println(nomPirate + " : " + pvJoueur + "/" + pvMax + " PV (ATK : " + attaqueBase + ") | " + ennemis[etape] + " : " + pvBoss + " PV");
+                        System.out.println("1. Attaquer");
+                        System.out.println("2. Escargophone médical (+35 PV) [Stock : " + stockObjets[0] + "]");
+                        System.out.print("Action : ");
+                        int action = lireEntier(scanner);
+
+                        if (action == 1) {
+                            double mult = PirateRpg.getMultiplicateurAffinite(stylePirate, stylesEnnemis[etape]);
+                            int degats = PirateRpg.calculerDegats(attaqueBase, stylePirate, stylesEnnemis[etape]);
+                            pvBoss = PirateRpg.subirDegats(pvBoss, degats);
+
+                            System.out.print("\n> " + nomPirate + " attaque " + ennemis[etape] + " et inflige " + degats + " dégâts !");
+                            if (mult > 1.0) {
+                                System.out.print(" (Avantage de style x1.5 !)");
+                            } else if (mult < 1.0) {
+                                System.out.print(" (Désavantage de style x0.75...)");
+                            }
+                            System.out.println("\n  PV restants de " + ennemis[etape] + " : " + pvBoss + " PV");
+
+                        } else if (action == 2) {
+                            if (stockObjets[0] <= 0) {
+                                System.out.println("\nTu n'as plus d'Escargophone médical !");
+                                continue;
+                            }
+                            if (pvJoueur == pvMax) {
+                                System.out.println("\nTes PV sont déjà au maximum !");
+                                continue;
+                            }
+                            stockObjets[0] = PirateRpg.utiliserObjet(stockObjets[0], 1);
+                            pvJoueur = PirateRpg.soigner(pvJoueur, pvMax, PirateRpg.SOIN_ESCARGOPHONE);
+                            System.out.println("\n> Purupurupuru... Law est là ! Tes PV remontent à " + pvJoueur + "/" + pvMax + " PV !");
+
+                        } else {
+                            System.out.println("\nAction invalide : tape 1 ou 2 !");
+                            continue;
+                        }
+
+                        // Riposte s'il est encore en vie
+                        if (PirateRpg.estVivant(pvBoss)) {
+                            double multBoss = PirateRpg.getMultiplicateurAffinite(stylesEnnemis[etape], stylePirate);
+                            int degatsBoss = PirateRpg.calculerDegats(attaquesEnnemis[etape], stylesEnnemis[etape], stylePirate);
+                            pvJoueur = PirateRpg.subirDegats(pvJoueur, degatsBoss);
+
+                            System.out.print("> " + ennemis[etape] + " riposte et t'inflige " + degatsBoss + " dégâts !");
+                            if (multBoss > 1.0) {
+                                System.out.print(" (Avantage de style x1.5 !)");
+                            } else if (multBoss < 1.0) {
+                                System.out.print(" (Désavantage de style x0.75...)");
+                            }
+                            System.out.println("\n  Tes PV restants : " + pvJoueur + " PV");
+                        }
+
+                        tour++;
+                    }
+
+                    // Issue du duel
+                    if (PirateRpg.estVivant(pvJoueur)) {
+                        System.out.println("\nVICTOIRE ! Tu as terrassé " + ennemis[etape] + " sur " + iles[etape]);
+                        stockObjets[0]++;
+                        System.out.println("Butin de victoire : tu trouves 1 Escargophone médical !\n");
+                        etape++;
+                    }
+                    break;
+
+                case 4:
                     stylePirate = choisirStyle(scanner);
                     pvMax = PirateRpg.getPvMaxInitial(stylePirate);
-                    attaque = PirateRpg.getAttaqueInitiale(stylePirate);
-                    if (pvActuels == ancienPvMax) {
-                        pvActuels = pvMax;
-                    } else {
-                        pvActuels = Math.min(pvActuels, pvMax);
+                    attaqueBase = PirateRpg.getAttaqueInitiale(stylePirate);
+                    if (pvJoueur > pvMax) {
+                        pvJoueur = pvMax;
                     }
-                    System.out.println("\nStyle modifié ! Vous maîtrisez désormais [" + stylePirate + "] (" + pvActuels + "/" + pvMax + " PV | " + attaque + " ATK).\n");
+                    System.out.println("\nStyle modifié ! Tu maîtrises désormais [" + stylePirate + "] (" + pvJoueur + "/" + pvMax + " PV | " + attaqueBase + " ATK).\n");
                     break;
-                case 4:
+
+                case 5:
                     System.out.println("\n==========================================");
-                    System.out.println("Ton Log Pose s'arrête sur cette île pour une escale, Capitaine " + nomPirate + " !");
+                    System.out.println("Ton Log Pose s'arrête sur cette île pour une escale, Capitaine " + nomPirate);
                     System.out.println("Dès que son aiguille aura fini de charger, tu reprendras la mer pour conquérir le One Piece !");
                     System.out.println("==========================================");
-                    enCours = false;
+                    jeuEnCours = false;
                     break;
+
                 default:
-                    System.out.println("\nOption invalide : veuillez entrer 1, 2, 3 ou 4.\n");
+                    System.out.println("\nOption invalide : entre un nombre entre 1 et 5.\n");
                     break;
             }
         }
+
+        // Conclusion finale (Victoire ou Défaite)
+        if (!PirateRpg.estVivant(pvJoueur)) {
+            System.out.println("\n==========================================");
+            System.out.println("DÉFAITE... Tu as été mis K.O. sur " + iles[etape]);
+            System.out.println("Relève-toi, entraîne ton Haki et repars à l'assaut de Grand Line !");
+            System.out.println("==========================================");
+        } else if (etape == iles.length) {
+            System.out.println("\n==========================================");
+            System.out.println("FÉLICITATIONS CAPITAINE " + nomPirate.toUpperCase());
+            System.out.println("Tu as vaincu tous les rivaux de Grand Line !");
+            System.out.println("Mais ce n'est pas fini, il te reste à traverser le Nouveau Monde...");
+            System.out.println("==========================================");
+        }
+
         scanner.close();
     }
 }
